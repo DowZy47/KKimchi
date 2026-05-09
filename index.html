@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KKIMCHI — Artisan Korean Ferments</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --red-dark: #7B241C;
+    --red-light: #F5E0DE;
+    --cream: #FDF6EC;
+    --dark: #1A1008;
+    --earth: #8B5E3C;
+    --earth-light: #D4A76A;
+    --white: #FFFFFF;
+    --gray: #6B6050;
+    --gray-light: #EDE8E0;
+    --green: #2D5A27;
+    --green-light: #C8DDB5;
+    --accent: #E67E22;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--dark);
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--red);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, width 0.2s, height 0.2s, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--red);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.3s ease, width 0.2s, height 0.2s, opacity 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0.6;
+  }
+  .cursor.hovered { width: 6px; height: 6px; background: var(--accent); }
+  .cursor-ring.hovered { width: 52px; height: 52px; border-color: var(--accent); opacity: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: var(--cream);
+    border-bottom: 1px solid var(--earth-light);
+    transition: padding 0.3s;
+  }
+  nav.scrolled { padding: 0.8rem 3rem; box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--red); letter-spacing: -1px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--dark); }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--dark);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -2px; left: 0;
+    width: 0; height: 1.5px;
+    background: var(--red);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--red); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-actions { display: flex; gap: 1rem; align-items: center; }
+  .cart-btn {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 30px;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .cart-btn:hover { background: var(--red-dark); transform: translateY(-1px); }
+  .cart-count {
+    background: var(--cream);
+    color: var(--red);
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+  .hamburger span { width: 24px; height: 2px; background: var(--dark); border-radius: 2px; transition: all 0.3s; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+    overflow: hidden;
+    position: relative;
+  }
+  .hero-left {
+    padding: 5rem 3rem 5rem 3rem;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--red-light);
+    color: var(--red-dark);
+    padding: 0.35rem 1rem;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    width: fit-content;
+    animation: fadeUp 0.6s ease forwards;
+  }
+  .hero-tag .dot { width: 6px; height: 6px; background: var(--red); border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: var(--dark);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 em { font-style: italic; color: var(--red); }
+  .hero-desc {
+    font-size: 1.05rem; line-height: 1.7;
+    color: var(--gray);
+    max-width: 420px;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 1rem 2.2rem;
+    border-radius: 50px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(192,57,43,0.3); }
+  .btn-outline {
+    background: transparent;
+    color: var(--dark);
+    border: 1.5px solid var(--dark);
+    padding: 1rem 2.2rem;
+    border-radius: 50px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--dark); color: white; }
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 3rem;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+  .stat { display: flex; flex-direction: column; gap: 0.2rem; }
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 1.8rem; font-weight: 900;
+    color: var(--red);
+    letter-spacing: -1px;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .hero-right {
+    position: relative;
+    background: var(--red);
+    overflow: hidden;
+  }
+  .hero-right::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #C0392B 0%, #7B241C 60%, #1A1008 100%);
+  }
+  .hero-img-container {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1;
+  }
+  .kimchi-bowl {
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 160px;
+    animation: float 4s ease-in-out infinite;
+    position: relative;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+  .hero-pattern {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.07) 0%, transparent 50%),
+                      radial-gradient(circle at 75% 75%, rgba(255,255,255,0.04) 0%, transparent 50%);
+    z-index: 0;
+  }
+  .hero-text-overlay {
+    position: absolute; bottom: 2rem; left: 2rem; right: 2rem;
+    z-index: 2;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+  }
+  .scroll-indicator {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--gray);
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: fadeUp 1s 0.6s ease both;
+    cursor: pointer;
+  }
+  .scroll-line { width: 1px; height: 40px; background: var(--earth-light); animation: scrollAnim 2s ease-in-out infinite; }
+  @keyframes scrollAnim { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1);transform-origin:top} 51%{transform:scaleY(1);transform-origin:bottom} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── MARQUEE ── */
+  .marquee-section {
+    background: var(--dark);
+    padding: 1rem 0;
+    overflow: hidden;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .marquee-track {
+    display: flex; gap: 3rem;
+    animation: marquee 22s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .marquee-item {
+    display: flex; align-items: center; gap: 0.7rem;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+  }
+  .marquee-dot { width: 4px; height: 4px; background: var(--red); border-radius: 50%; flex-shrink: 0; }
+
+  /* ── SECTION COMMON ── */
+  section { padding: 5rem 3rem; }
+  .section-label {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    color: var(--dark);
+    margin-bottom: 1rem;
+  }
+  .section-title em { font-style: italic; color: var(--red); }
+
+  /* ── FEATURED PRODUCTS ── */
+  .products-section { background: var(--cream); }
+  .products-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 3rem;
+  }
+  .filter-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .filter-tab {
+    background: none; border: 1.5px solid var(--gray-light);
+    padding: 0.5rem 1.2rem; border-radius: 30px;
+    font-family: var(--font-body); font-size: 0.8rem;
+    font-weight: 500; color: var(--gray);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .filter-tab:hover { border-color: var(--red); color: var(--red); }
+  .filter-tab.active { background: var(--red); border-color: var(--red); color: white; }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1.5rem;
+  }
+  .product-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--gray-light);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    animation: fadeUp 0.5s ease both;
+  }
+  .product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+  .product-card.hidden { display: none; }
+  .product-badge {
+    position: absolute; top: 1rem; left: 1rem; z-index: 2;
+    background: var(--red); color: white;
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.25rem 0.65rem; border-radius: 20px;
+  }
+  .product-badge.new { background: var(--green); }
+  .product-badge.sale { background: var(--accent); }
+  .product-img {
+    width: 100%; height: 220px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 90px;
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .product-card:hover .product-img { transform: scale(1.05); }
+  .product-img.bg-red { background: linear-gradient(135deg, #F5E0DE, #F9C0B8); }
+  .product-img.bg-green { background: linear-gradient(135deg, #C8DDB5, #A8C78D); }
+  .product-img.bg-earth { background: linear-gradient(135deg, #EDD9B8, #D4A76A); }
+  .product-img.bg-dark { background: linear-gradient(135deg, #C5BFB5, #9E9890); }
+  .product-info { padding: 1.25rem; }
+  .product-category {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--gray); margin-bottom: 0.35rem;
+    font-family: var(--font-mono);
+  }
+  .product-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--dark); margin-bottom: 0.5rem; line-height: 1.3;
+  }
+  .product-desc { font-size: 0.82rem; color: var(--gray); line-height: 1.5; margin-bottom: 1rem; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price {
+    font-family: var(--font-display);
+    font-size: 1.3rem; font-weight: 900;
+    color: var(--dark);
+  }
+  .product-price .old {
+    font-size: 0.85rem; font-weight: 400;
+    text-decoration: line-through;
+    color: var(--gray); margin-right: 0.4rem;
+    font-family: var(--font-body);
+  }
+  .add-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--dark); color: white;
+    border: none; font-size: 1.4rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, transform 0.15s;
+    font-family: var(--font-body);
+  }
+  .add-btn:hover { background: var(--red); transform: scale(1.1) rotate(90deg); }
+  .stars { color: var(--accent); font-size: 0.8rem; margin-bottom: 0.5rem; }
+  .review-count { color: var(--gray); font-size: 0.75rem; font-family: var(--font-mono); }
+
+  /* ── STORY SECTION ── */
+  .story-section {
+    background: var(--dark);
+    color: white;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    align-items: center;
+  }
+  .story-section .section-title { color: white; }
+  .story-section .section-label { color: var(--earth-light); }
+  .story-desc { color: rgba(255,255,255,0.65); line-height: 1.8; font-size: 1rem; margin-bottom: 2rem; }
+  .story-visual {
+    position: relative;
+    height: 480px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #7B241C 0%, #2D5A27 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .story-emoji { font-size: 120px; animation: float 5s ease-in-out infinite; }
+  .story-card {
+    position: absolute;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    color: white;
+  }
+  .story-card.card-1 { bottom: 1.5rem; left: 1.5rem; right: auto; }
+  .story-card.card-2 { top: 1.5rem; right: 1.5rem; left: auto; }
+  .story-card-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); font-family: var(--font-mono); margin-bottom: 0.25rem; }
+  .story-card-value { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
+  .ferment-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .ferment-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    color: rgba(255,255,255,0.75); font-size: 0.9rem;
+  }
+  .ferment-item::before {
+    content: '';
+    width: 24px; height: 24px;
+    background: var(--red);
+    border-radius: 50%;
+    flex-shrink: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  /* ── PROCESS ── */
+  .process-section { background: var(--gray-light); }
+  .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 3rem; }
+  .process-step {
+    position: relative;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: transform 0.3s;
+  }
+  .process-step:hover { transform: translateY(-4px); }
+  .step-num {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--red);
+    color: white;
+    font-family: var(--font-mono);
+    font-size: 0.75rem; font-weight: 500;
+    padding: 0.2rem 0.7rem; border-radius: 20px;
+  }
+  .step-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .step-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step-desc { font-size: 0.82rem; color: var(--gray); line-height: 1.6; }
+  .process-connector {
+    position: absolute; top: 50%; right: -1.5rem;
+    width: 1.5rem; height: 1px; background: var(--earth-light);
+    display: none;
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials-section { background: var(--cream); }
+  .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .review-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.75rem;
+    border: 1px solid var(--gray-light);
+    position: relative;
+    transition: transform 0.3s;
+  }
+  .review-card:hover { transform: translateY(-3px); }
+  .review-card::before {
+    content: '"';
+    position: absolute; top: 1rem; right: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 5rem; color: var(--red-light);
+    line-height: 1; font-weight: 900;
+  }
+  .reviewer { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .reviewer-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    background: var(--red-light);
+  }
+  .reviewer-name { font-weight: 600; font-size: 0.9rem; }
+  .reviewer-loc { font-size: 0.75rem; color: var(--gray); font-family: var(--font-mono); }
+  .review-text { font-size: 0.88rem; line-height: 1.7; color: var(--gray); }
+  .review-stars { color: var(--accent); font-size: 0.9rem; margin-bottom: 0.75rem; }
+
+  /* ── NEWSLETTER ── */
+  .newsletter-section {
+    background: var(--red);
+    color: white;
+    text-align: center;
+    padding: 5rem 3rem;
+    position: relative; overflow: hidden;
+  }
+  .newsletter-section::before {
+    content: '발효';
+    position: absolute; right: -2rem; top: 50%; transform: translateY(-50%);
+    font-family: var(--font-display);
+    font-size: 18rem; font-weight: 900;
+    color: rgba(255,255,255,0.04);
+    line-height: 1; pointer-events: none;
+  }
+  .newsletter-section .section-title { color: white; text-align: center; }
+  .newsletter-section .section-label { color: rgba(255,255,255,0.6); }
+  .newsletter-desc { color: rgba(255,255,255,0.75); max-width: 480px; margin: 0 auto 2rem; font-size: 1rem; line-height: 1.7; }
+  .newsletter-form { display: flex; gap: 0.75rem; max-width: 440px; margin: 0 auto; }
+  .newsletter-input {
+    flex: 1;
+    padding: 1rem 1.4rem;
+    border-radius: 50px;
+    border: 2px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-family: var(--font-body); font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .newsletter-input::placeholder { color: rgba(255,255,255,0.5); }
+  .newsletter-input:focus { border-color: rgba(255,255,255,0.6); }
+  .newsletter-btn {
+    background: white; color: var(--red);
+    border: none; padding: 1rem 1.8rem;
+    border-radius: 50px;
+    font-family: var(--font-body); font-size: 0.9rem;
+    font-weight: 700; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    white-space: nowrap;
+  }
+  .newsletter-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.65);
+    padding: 4rem 3rem 2rem;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+  .footer-brand { }
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 900;
+    color: var(--red); letter-spacing: -1px;
+    margin-bottom: 1rem; display: block;
+  }
+  .footer-logo span { color: white; }
+  .footer-desc { font-size: 0.85rem; line-height: 1.7; margin-bottom: 1.5rem; }
+  .footer-social { display: flex; gap: 0.75rem; }
+  .social-link {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .social-link:hover { background: var(--red); }
+  .footer-col-title {
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: white; margin-bottom: 1.25rem;
+    font-family: var(--font-mono);
+  }
+  .footer-links { display: flex; flex-direction: column; gap: 0.6rem; }
+  .footer-links a {
+    text-decoration: none; color: rgba(255,255,255,0.55);
+    font-size: 0.875rem; transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--red-light); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.78rem;
+  }
+  .footer-bottom-links { display: flex; gap: 1.5rem; }
+  .footer-bottom-links a { color: rgba(255,255,255,0.4); text-decoration: none; transition: color 0.2s; }
+  .footer-bottom-links a:hover { color: white; }
+
+  /* ── CART DRAWER ── */
+  .cart-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 400px; max-width: 95vw;
+    background: var(--cream);
+    z-index: 201;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex; flex-direction: column;
+  }
+  .cart-drawer.open { transform: translateX(0); }
+  .cart-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .cart-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; }
+  .cart-close {
+    background: none; border: none; font-size: 1.5rem;
+    cursor: pointer; color: var(--gray);
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; transition: background 0.2s;
+  }
+  .cart-close:hover { background: var(--gray-light); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .cart-item {
+    background: white; border-radius: 12px; padding: 1rem;
+    display: flex; gap: 1rem; align-items: center;
+    border: 1px solid var(--gray-light);
+  }
+  .cart-item-img { font-size: 2.5rem; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; background: var(--red-light); border-radius: 8px; flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.25rem; }
+  .cart-item-price { color: var(--red); font-family: var(--font-display); font-weight: 700; }
+  .cart-item-qty { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .qty-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--gray-light); background: none;
+    cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .qty-btn:hover { background: var(--red); border-color: var(--red); color: white; }
+  .qty-num { font-family: var(--font-mono); font-size: 0.9rem; min-width: 1.5rem; text-align: center; }
+  .remove-btn { background: none; border: none; color: var(--gray); cursor: pointer; font-size: 1rem; padding: 0.25rem; border-radius: 4px; transition: color 0.2s; }
+  .remove-btn:hover { color: var(--red); }
+  .cart-empty { text-align: center; padding: 3rem 1.5rem; color: var(--gray); }
+  .cart-empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .cart-footer {
+    padding: 1.5rem;
+    border-top: 1px solid var(--gray-light);
+    background: white;
+  }
+  .cart-subtotal { display: flex; justify-content: space-between; margin-bottom: 1.25rem; }
+  .cart-subtotal span { font-size: 0.9rem; color: var(--gray); }
+  .cart-subtotal strong { font-family: var(--font-display); font-size: 1.3rem; }
+  .checkout-btn {
+    width: 100%;
+    background: var(--red); color: white;
+    border: none; padding: 1.1rem;
+    border-radius: 12px;
+    font-family: var(--font-body); font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .checkout-btn:hover { background: var(--red-dark); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--dark); color: white;
+    padding: 0.9rem 1.75rem;
+    border-radius: 50px;
+    font-size: 0.9rem; font-weight: 500;
+    z-index: 300;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast-dot { width: 8px; height: 8px; background: var(--green-light); border-radius: 50%; }
+
+  /* ── MOBILE NAV ── */
+  .mobile-menu {
+    position: fixed; inset: 0;
+    background: var(--cream);
+    z-index: 150;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2rem;
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .mobile-menu.open { transform: translateX(0); }
+  .mobile-menu a {
+    font-family: var(--font-display);
+    font-size: 2.5rem; font-weight: 900;
+    color: var(--dark); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .mobile-menu a:hover { color: var(--red); }
+  .mobile-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: none; border: none; font-size: 2rem;
+    cursor: pointer; color: var(--dark);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .process-grid { grid-template-columns: repeat(2, 1fr); }
+    .reviews-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    nav.scrolled { padding: 0.8rem 1.25rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 2rem 1.25rem 2rem; }
+    .hero-right { height: 300px; }
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+    section { padding: 3.5rem 1.25rem; }
+    .products-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .story-section { grid-template-columns: 1fr; }
+    .story-visual { height: 280px; }
+    .process-grid { grid-template-columns: 1fr 1fr; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    .newsletter-form { flex-direction: column; }
+    .newsletter-input, .newsletter-btn { width: 100%; border-radius: 12px; text-align: center; }
+  }
+
+  @media (max-width: 480px) {
+    .process-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.5rem; }
+    .kimchi-bowl { width: 200px; height: 200px; font-size: 90px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toastMsg">Added to cart!</span></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">×</button>
+  <a href="#products" onclick="closeMobile()">Shop</a>
+  <a href="#story" onclick="closeMobile()">Our Story</a>
+  <a href="#process" onclick="closeMobile()">Process</a>
+  <a href="#reviews" onclick="closeMobile()">Reviews</a>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<!-- CART DRAWER -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h2 class="cart-title">Your Cart</h2>
+    <button class="cart-close" onclick="closeCart()">×</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <strong id="cartTotal">$0.00</strong>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="#"><span>KK</span>IMCHI</a>
+  <div class="nav-links">
+    <a href="#products">Shop</a>
+    <a href="#story">Our Story</a>
+    <a href="#process">Process</a>
+    <a href="#reviews">Reviews</a>
+  </div>
+  <div class="nav-actions">
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="hamburger" id="hamburger" aria-label="Open menu" onclick="openMobile()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-tag">
+      <span class="dot"></span>
+      Handcrafted in Small Batches
+    </div>
+    <h1>Taste the <em>Art</em> of Fermentation</h1>
+    <p class="hero-desc">Authentic Korean kimchi made with heirloom napa cabbage, premium gochugaru, and generations of tradition. Alive with probiotics. Alive with flavor.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Shop Now</a>
+      <a href="#story" class="btn-outline">Our Story</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-number">10+</span>
+        <span class="stat-label">Varieties</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">40k+</span>
+        <span class="stat-label">Happy Customers</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">100%</span>
+        <span class="stat-label">Natural</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-pattern"></div>
+    <div class="hero-img-container">
+      <div class="kimchi-bowl">🥬</div>
+    </div>
+    <div class="hero-text-overlay">Est. 2019 · Seoul ↔ San Francisco</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="products-header">
+    <div>
+      <span class="section-label">// Our Collection</span>
+      <h2 class="section-title">Fermented <em>Favorites</em></h2>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">All</button>
+      <button class="filter-tab" data-filter="kimchi">Kimchi</button>
+      <button class="filter-tab" data-filter="sauce">Sauces</button>
+      <button class="filter-tab" data-filter="bundle">Bundles</button>
+      <button class="filter-tab" data-filter="pantry">Pantry</button>
+    </div>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- STORY -->
+<section class="story-section" id="story">
+  <div>
+    <span class="section-label">// Our Story</span>
+    <h2 class="section-title">Rooted in <em>Tradition,</em><br>Made for Today</h2>
+    <p class="story-desc">KKIMCHI was born in a San Francisco kitchen when Chef Jisoo Park started sharing her grandmother's recipe with neighbors. What began as weekend batches soon became a movement — proving that real, live fermented food belongs in every refrigerator.</p>
+    <p class="story-desc">Every jar starts with whole-head napa cabbage, hand-salted overnight, then packed with our signature paste: Korean red pepper flakes, fish sauce from Gyeonggi, fresh ginger, and patience.</p>
+    <div class="ferment-list">
+      <div class="ferment-item">No artificial preservatives or additives</div>
+      <div class="ferment-item">Certified non-GMO and gluten-free</div>
+      <div class="ferment-item">Live and active probiotic cultures</div>
+      <div class="ferment-item">Sustainably sourced ingredients</div>
+      <div class="ferment-item">B-Corp certified operations</div>
+    </div>
+  </div>
+  <div class="story-visual">
+    <span class="story-emoji">🫙</span>
+    <div class="story-card card-1">
+      <div class="story-card-label">Fermentation Time</div>
+      <div class="story-card-value">72 Hours Min.</div>
+    </div>
+    <div class="story-card card-2">
+      <div class="story-card-label">Active Cultures</div>
+      <div class="story-card-value">3B CFU / serving</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section" id="process">
+  <div style="text-align:center; margin-bottom:1rem;">
+    <span class="section-label">// How It's Made</span>
+    <h2 class="section-title">From Farm to <em>Ferment</em></h2>
+  </div>
+  <div class="process-grid">
+    <div class="process-step">
+      <div class="step-num">01</div>
+      <span class="step-icon">🌱</span>
+      <h3 class="step-title">Source</h3>
+      <p class="step-desc">We partner with organic farms in the Central Valley to get the freshest napa cabbage harvested weekly.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">02</div>
+      <span class="step-icon">🧂</span>
+      <h3 class="step-title">Salt & Wilt</h3>
+      <p class="step-desc">Whole heads are salted with Korean sea salt and pressed overnight to draw out moisture and soften texture.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">03</div>
+      <span class="step-icon">🌶️</span>
+      <h3 class="step-title">Paste & Pack</h3>
+      <p class="step-desc">Our signature gochugaru paste is hand-massaged into every leaf, then packed tightly into jars by hand.</p>
+    </div>
+    <div class="process-step">
+      <div class="step-num">04</div>
+      <span class="step-icon">🫙</span>
+      <h3 class="step-title">Ferment & Ship</h3>
+      <p class="step-desc">We ferment at controlled temperature for 72+ hours, taste-test, then ship cold to your door.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section" id="reviews">
+  <div style="text-align:center; margin-bottom:1rem;">
+    <span class="section-label">// Reviews</span>
+    <h2 class="section-title">What Our <em>Community</em> Says</h2>
+  </div>
+  <div class="reviews-grid" id="reviewsGrid"></div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section" id="newsletter">
+  <span class="section-label">// Stay Connected</span>
+  <h2 class="section-title">Get 15% Off<br><em>Your First Order</em></h2>
+  <p class="newsletter-desc">Join our ferment-obsessed community. Recipes, fermenting tips, new drops, and exclusive offers straight to your inbox.</p>
+  <div class="newsletter-form">
+    <input type="email" class="newsletter-input" id="emailInput" placeholder="your@email.com">
+    <button class="newsletter-btn" onclick="subscribeNewsletter()">Subscribe</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="footer-logo"><span>KK</span>IMCHI</span>
+      <p class="footer-desc">Handcrafted Korean ferments made with heritage recipes and the best ingredients from farm to jar. Shipped cold, nationwide.</p>
+      <div class="footer-social">
+        <a class="social-link" href="#">📘</a>
+        <a class="social-link" href="#">📸</a>
+        <a class="social-link" href="#">🐦</a>
+        <a class="social-link" href="#">▶️</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Shop</h4>
+      <div class="footer-links">
+        <a href="#">All Kimchi</a>
+        <a href="#">Sauces & Pastes</a>
+        <a href="#">Gift Bundles</a>
+        <a href="#">Pantry Staples</a>
+        <a href="#">Subscription</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Company</h4>
+      <div class="footer-links">
+        <a href="#">About Us</a>
+        <a href="#">Our Process</a>
+        <a href="#">Sustainability</a>
+        <a href="#">Press</a>
+        <a href="#">Careers</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="footer-col-title">Support</h4>
+      <div class="footer-links">
+        <a href="#">FAQ</a>
+        <a href="#">Shipping Info</a>
+        <a href="#">Returns</a>
+        <a href="#">Contact Us</a>
+        <a href="#">Track Order</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 KKIMCHI Inc. All rights reserved.</span>
+    <div class="footer-bottom-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Settings</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+const products = [
+  { id:1, name:'Classic Baechu Kimchi', category:'kimchi', price:18.99, emoji:'🥬', bg:'bg-red', badge:'bestseller', desc:'Traditional napa cabbage kimchi fermented 72 hrs. Perfectly balanced heat.', stars:5, reviews:312 },
+  { id:2, name:'Vegan White Kimchi', category:'kimchi', price:17.99, emoji:'🤍', bg:'bg-green', badge:'new', desc:'Mild, refreshing baek-kimchi with no fish sauce. Ideal for all diets.', stars:5, reviews:148 },
+  { id:3, name:'Fiery Ghost Pepper Kimchi', category:'kimchi', price:19.99, emoji:'🌶️', bg:'bg-red', badge:'hot', desc:'For heat lovers only. Carolina Reaper meets Korean gochugaru.', stars:4, reviews:87 },
+  { id:4, name:'Kkakdugi Radish Kimchi', category:'kimchi', price:16.99, emoji:'🟥', bg:'bg-earth', badge:'', desc:'Cubed daikon radish with a satisfying crunch. A Korean table staple.', stars:5, reviews:209 },
+  { id:5, name:'Gochujang Sauce', category:'sauce', price:12.99, emoji:'🔴', bg:'bg-red', badge:'', desc:'Our award-winning fermented chili paste. Adds depth to anything.', stars:5, reviews:441 },
+  { id:6, name:'Sesame Doenjang Paste', category:'sauce', price:13.99, emoji:'🟫', bg:'bg-earth', badge:'new', desc:'Rich soybean paste with toasted sesame. The umami backbone of Korean cooking.', stars:4, reviews:93 },
+  { id:7, name:'Kimchi Starter Bundle', category:'bundle', price:49.99, emoji:'🎁', bg:'bg-green', badge:'sale', oldPrice:64.99, desc:'4 classic jars + 1 gochujang + recipe booklet. Perfect intro to kimchi life.', stars:5, reviews:522 },
+  { id:8, name:'Gochugaru Premium Flakes', category:'pantry', price:9.99, emoji:'✨', bg:'bg-dark', badge:'', desc:'Authentic Korean red pepper flakes. No seeds, vibrant red, medium heat.', stars:5, reviews:187 },
+];
+
+const reviews = [
+  { name:'Amara T.', loc:'Brooklyn, NY', avatar:'🧑🏾', text:'I\'ve been ordering KKIMCHI every month for a year now. The Classic is unreal — tangy, spicy, and so fresh. My entire building has been converted.', stars:5 },
+  { name:'James K.', loc:'Portland, OR', avatar:'👨🏻', text:'As a Korean-American, I was skeptical. But this genuinely tastes like my grandmother\'s kimchi. That\'s the highest compliment I can give.', stars:5 },
+  { name:'Lina M.', loc:'Austin, TX', avatar:'👩🏽', text:'The Vegan White Kimchi is a game changer. I\'m not vegan but I keep buying it — it\'s so elegant and pairs beautifully with everything.', stars:5 },
+  { name:'Rafael S.', loc:'Miami, FL', avatar:'👨🏻‍🦱', text:'The Ghost Pepper Kimchi is not for the faint of heart, but if you love heat, you\'ll be obsessed. I put it on my morning eggs.', stars:5 },
+  { name:'Yuki H.', loc:'Seattle, WA', avatar:'👩🏻', text:'Gift bundles are perfect — I\'ve given them to everyone I know. Quick shipping, beautiful packaging, incredible product quality.', stars:5 },
+  { name:'Olivia C.', loc:'Chicago, IL', avatar:'👩🏼', text:'The Gochujang sauce has replaced every condiment in my fridge. I genuinely have a problem — and I\'m not fixing it.', stars:5 },
+];
+
+const marqueeItems = ['100% Natural','No Preservatives','Live Probiotics','Award Winning','Gluten Free','Non-GMO','B-Corp Certified','Small Batch','Chef Crafted','Ships Nationwide'];
+
+// ── CART STATE ──
+let cart = JSON.parse(localStorage.getItem('kkimchi_cart') || '[]');
+
+// ── RENDER MARQUEE ──
+function renderMarquee() {
+  const t = document.getElementById('marqueeTrack');
+  const doubled = [...marqueeItems, ...marqueeItems, ...marqueeItems];
+  t.innerHTML = doubled.map(item =>
+    `<div class="marquee-item"><div class="marquee-dot"></div>${item}</div>`
+  ).join('');
+}
+
+// ── RENDER PRODUCTS ──
+function renderProducts(filter = 'all') {
+  const grid = document.getElementById('productsGrid');
+  const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+  grid.innerHTML = filtered.map((p, i) => `
+    <div class="product-card" style="animation-delay:${i * 0.07}s">
+      ${p.badge ? `<div class="product-badge ${p.badge === 'new' ? 'new' : p.badge === 'sale' ? 'sale' : ''}">${p.badge}</div>` : ''}
+      <div class="product-img ${p.bg}">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-category">${p.category}</div>
+        <div class="stars">${'★'.repeat(p.stars)}${'☆'.repeat(5-p.stars)} <span class="review-count">(${p.reviews})</span></div>
+        <h3 class="product-name">${p.name}</h3>
+        <p class="product-desc">${p.desc}</p>
+        <div class="product-footer">
+          <div class="product-price">
+            ${p.oldPrice ? `<span class="old">$${p.oldPrice.toFixed(2)}</span>` : ''}
+            $${p.price.toFixed(2)}
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})" aria-label="Add to cart">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── RENDER REVIEWS ──
+function renderReviews() {
+  document.getElementById('reviewsGrid').innerHTML = reviews.map(r => `
+    <div class="review-card">
+      <div class="reviewer">
+        <div class="reviewer-avatar">${r.avatar}</div>
+        <div>
+          <div class="reviewer-name">${r.name}</div>
+          <div class="reviewer-loc">${r.loc}</div>
+        </div>
+      </div>
+      <div class="review-stars">${'★'.repeat(r.stars)}</div>
+      <p class="review-text">${r.text}</p>
+    </div>
+  `).join('');
+}
+
+// ── CART LOGIC ──
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(i => i.id === id);
+  if (existing) { existing.qty++; }
+  else { cart.push({ ...product, qty: 1 }); }
+  saveCart(); updateCartCount(); showToast(`${product.emoji} ${product.name} added!`); renderCartItems();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart(); updateCartCount(); renderCartItems();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) removeFromCart(id);
+  else { saveCart(); renderCartItems(); }
+}
+
+function saveCart() { localStorage.setItem('kkimchi_cart', JSON.stringify(cart)); }
+
+function updateCartCount() {
+  const count = cart.reduce((a, i) => a + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+}
+
+function renderCartItems() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🥬</div><p style="color:var(--gray);font-size:0.9rem">Your cart is empty.<br>Start shopping!</p></div>`;
+    footer.style.display = 'none';
+    return;
+  }
+  footer.style.display = 'block';
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-img">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+        </div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${item.id})">✕</button>
+    </div>
+  `).join('');
+  const total = cart.reduce((a, i) => a + i.price * i.qty, 0);
+  document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+}
+
+function openCart() {
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  renderCartItems();
+}
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+}
+
+function checkout() {
+  showToast('🎉 Order placed! (Demo)');
+  cart = []; saveCart(); updateCartCount(); renderCartItems(); closeCart();
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toast').classList.add('show');
+  toastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 3000);
+}
+
+// ── FILTERS ──
+document.querySelectorAll('.filter-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderProducts(tab.dataset.filter);
+  });
+});
+
+// ── NEWSLETTER ──
+function subscribeNewsletter() {
+  const input = document.getElementById('emailInput');
+  if (input.value && input.value.includes('@')) {
+    showToast(`✅ Subscribed! Check ${input.value} for your discount.`);
+    input.value = '';
+  } else {
+    showToast('Please enter a valid email address.');
+  }
+}
+document.getElementById('emailInput').addEventListener('keypress', e => { if (e.key === 'Enter') subscribeNewsletter(); });
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── MOBILE MENU ──
+function openMobile() { document.getElementById('mobileMenu').classList.add('open'); }
+function closeMobile() { document.getElementById('mobileMenu').classList.remove('open'); }
+document.getElementById('mobileClose').addEventListener('click', closeMobile);
+
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px'; });
+function animRing() { rx += (cx - rx) * 0.12; ry += (cy - ry) * 0.12; cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px'; requestAnimationFrame(animRing); }
+animRing();
+document.querySelectorAll('a, button, .product-card, .filter-tab').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('hovered'); cursorRing.classList.add('hovered'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('hovered'); cursorRing.classList.remove('hovered'); });
+});
+
+// ── INTERSECTION OBSERVER for scroll animations ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+// ── SCROLL INDICATOR ──
+document.querySelector('.scroll-indicator')?.addEventListener('click', () => {
+  document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+});
+
+// ── INIT ──
+renderMarquee();
+renderProducts();
+renderReviews();
+updateCartCount();
+
+// Add scroll-trigger classes to process and review cards
+setTimeout(() => {
+  document.querySelectorAll('.process-step, .review-card').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = `opacity 0.5s ${i * 0.1}s ease, transform 0.5s ${i * 0.1}s ease`;
+    observer.observe(el);
+  });
+}, 100);
+</script>
+</body>
+</html>
